@@ -1,0 +1,110 @@
+[
+  {
+    "term": "Authentication",
+    "category": "",
+    "aliases": [],
+    "broaderTerm": null,
+    "definition": "The process of verifying that an entity is who or what it claims to be.",
+    "relatedTerms": [],
+    "contrastsWith": [],
+    "workgroups": [
+      "Identity & Trust"
+    ]
+  },
+  {
+    "term": "Authority",
+    "category": "",
+    "aliases": [],
+    "broaderTerm": null,
+    "definition": "An entity that is trusted to issue, verify, approve, delegate, or enforce security-relevant claims or decisions.",
+    "relatedTerms": [],
+    "contrastsWith": [],
+    "workgroups": [
+      "Identity & Trust"
+    ]
+  },
+  {
+    "term": "Authorization",
+    "category": "",
+    "aliases": [],
+    "broaderTerm": null,
+    "definition": "The process of determining whether an authenticated entity is allowed to perform a requested action or access a resource.",
+    "relatedTerms": [],
+    "contrastsWith": [],
+    "workgroups": [
+      "Identity & Trust"
+    ]
+  },
+  {
+    "term": "Credential",
+    "category": "",
+    "aliases": [],
+    "broaderTerm": null,
+    "definition": "A credential is evidence presented by an entity to prove something about its identity, status, or permissions. (eg, password, OAuth token, signed JWT, session cookie)",
+    "relatedTerms": [],
+    "contrastsWith": [],
+    "workgroups": [
+      "Identity & Trust"
+    ]
+  },
+  {
+    "term": "Delegation Token",
+    "category": "",
+    "aliases": [],
+    "broaderTerm": null,
+    "definition": "A component of an agent's identity record representing the delegated authority. Must be immediately invalidated upon agent retirement while preserving the historical audit record of approvals that were in force prior to revocation.",
+    "relatedTerms": [],
+    "contrastsWith": [],
+    "workgroups": [
+      "Identity & Trust"
+    ]
+  },
+  {
+    "term": "Identity Primitive",
+    "category": "",
+    "aliases": [],
+    "broaderTerm": null,
+    "definition": "A basic building block used to represent or verify identity, such as an identifier, credential, claim, key, or attestation.",
+    "relatedTerms": [],
+    "contrastsWith": [],
+    "workgroups": [
+      "Identity & Trust"
+    ]
+  },
+  {
+    "term": "Identity Record",
+    "category": "",
+    "aliases": [],
+    "broaderTerm": null,
+    "definition": "A collection of identity primitives, typically residing in a database or other media",
+    "relatedTerms": [],
+    "contrastsWith": [],
+    "workgroups": [
+      "Identity & Trust"
+    ]
+  },
+  {
+    "term": "Mutual Authentication",
+    "category": "",
+    "aliases": [],
+    "broaderTerm": null,
+    "definition": "The process by which each agent verifies the other as a legitimately deployed agent of its respective principal, within a session, before exchanging data or committing to actions. How can both parties attest to each other that they are who they say they are.",
+    "relatedTerms": [],
+    "contrastsWith": [],
+    "workgroups": [
+      "Identity & Trust"
+    ]
+  },
+  {
+    "term": "Scope",
+    "category": "",
+    "aliases": [],
+    "broaderTerm": null,
+    "definition": "The capabilities, resources, value, and time bounds granted to an agent by a principal as part of a delegation.",
+    "relatedTerms": [],
+    "contrastsWith": [],
+    "workgroups": [
+      "Identity & Trust"
+    ]
+  }
+]
