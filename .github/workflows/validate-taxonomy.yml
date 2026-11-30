@@ -1,6 +1,6 @@
 name: Validate Taxonomy Data
 
-# Prevents a broken taxonomy/taxonomy.json from reaching main.
+# Prevents broken taxonomy JSON files from reaching main.
 # Regression origin: commit 36cd708 "Fix unescaped quote in Delegation scopeNote".
 #
 # Runs when a maintainer reviews the PR, plus manual dispatch; main is
@@ -56,3 +56,8 @@ jobs:
 
       - name: Validate taxonomy
         run: npm run check
+
+      - name: Validate culled Identity and Trust taxonomy
+        env:
+          TAXONOMY_DATA_FILE: taxonomy/wg-idt.json
+        run: node tools/validate-taxonomy.mjs
