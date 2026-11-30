@@ -38,6 +38,10 @@ Several distinctions anchor the 2026 taxonomy and address common points of confu
 * There are various dimensions to understand performance: a system can be *accurate* on one run and fail on reruns, or it can be *consistent* on identical reruns and brittle under changes such as rephrased inputs (**Robustness**). In turn, it can be accurate on average while still taking catastrophic prohibited actions (**Safety**).
 * The operator's interaction with the system may also happen in various ways. For example, a **Handoff** transfers responsibility to continue execution (and may carry state or context), without automatically transferring authority or accountability. **Delegation** is the specific act of granting authority to act on behalf of a principal.
 
+## The Taxonomy
+
+The sections below walk through all 59 terms starting with the core execution loop and moving through all the working groups. 
+
 ## 1. Core Execution and Control
 
 Start at the center of any agentic system: a model wrapped in a control loop. On its own, a model takes a **Prompt** and produces an output. To enable it to act, you wrap it in a **Harness** that manages state, calls **Tools** or reusable **Skills**, spawns **Subagents** (sometimes coordinated as an **Agent swarm**), and decides when to pause for a **Human in the loop**. This section names those building blocks:
