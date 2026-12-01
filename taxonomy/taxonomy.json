@@ -23,6 +23,21 @@
     "workgroups": []
   },
   {
+    "term": "Agentic model",
+    "category": "",
+    "aliases": [
+      "AI Model"
+    ],
+    "broaderTerm": null,
+    "definition": "A computational representation of learned relationships used to produce outputs from inputs.",
+    "scopeNote": "An agentic model may be a large language model (LLM), small language model (SLM), vision-language model (VLM), or another learned model, including a non-language model such as a hidden Markov model. Its inputs and outputs may include text, structured data, images, audio, video, estimates, or actions. An agentic model may be implemented in software or hardware and is run by an inference runtime, which is not part of the agentic model. It differs from a harness: the agentic model represents learned relationships used to produce outputs, while the harness determines what inputs the agentic model receives and what is done with its outputs.",
+    "relatedTerms": [],
+    "contrastsWith": [
+      "Harness"
+    ],
+    "workgroups": []
+  },
+  {
     "term": "Harness",
     "category": "",
     "aliases": [],
@@ -32,7 +47,9 @@
     "relatedTerms": [
       "Meta-harness"
     ],
-    "contrastsWith": [],
+    "contrastsWith": [
+      "Agentic model"
+    ],
     "workgroups": []
   },
   {
