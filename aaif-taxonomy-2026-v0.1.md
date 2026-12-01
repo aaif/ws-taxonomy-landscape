@@ -224,7 +224,7 @@ The moment an agent crosses a trust boundary — calling an external API, talkin
 
 ## 5. Accuracy, Reliability, and Safety
 
-Evaluating an agent is harder than evaluating a classifier because there are multiple independent ways to fail. **Accuracy** asks whether the agent got it right on a single run. **Hallucination** asks whether its claims are grounded in its sources. **Robustness** asks whether it still gets it right when prompts are rephrased or tools hiccup. **Safety** asks whether it stays inside policy and avoids harm, even in the tail of the distribution. And **Guardrails** are active constraints that steer or block behavior — not passive monitors.
+Evaluating an agent is harder than evaluating a classifier because there are multiple independent ways to fail. **Accuracy** asks whether the agent got it right on a single run. **Hallucination** asks whether its claims are grounded in its sources. **Robustness** asks whether it still gets it right when prompts are rephrased or tools hiccup. **Safety** asks whether it stays inside policy and avoids harm, even in the tail of the distribution. And **Guardrails** are active constraints that steer or block behavior.
 
 #### Accuracy
 * **Working Groups:** Accuracy & Reliability
