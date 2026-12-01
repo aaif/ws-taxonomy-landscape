@@ -845,8 +845,8 @@
     "category": "",
     "aliases": [],
     "broaderTerm": null,
-    "definition": "The deliberate placement of misleading information or instructions in a tool’s advertised metadata to influence an agent that reads it.",
-    "scopeNote": "An agent can read the description during discovery and change its choice of tools before it calls any of them. Content first received in a tool result falls outside this definition.",
+    "definition": "An attacker places misleading information or instructions in a tool's advertised metadata to influence an agent that reads it.",
+    "scopeNote": "During discovery, a tool description can steer the agent toward a different tool. Instructions in a tool's response reach the agent only after a call.",
     "relatedTerms": [
       "Tool",
       "Discovery",
@@ -862,8 +862,8 @@
     "category": "",
     "aliases": [],
     "broaderTerm": null,
-    "definition": "The deliberate insertion or alteration of information in an agent’s stored memory to influence decisions when that information is retrieved.",
-    "scopeNote": "A false user preference recorded in one session can be retrieved in another. The corrupted record can persist after the original conversation ends, even if no agent has yet acted on it.",
+    "definition": "An attacker adds or changes information in an agent's stored memory so that a later read can influence a decision.",
+    "scopeNote": "A false user preference can outlive the conversation in which the agent saved it. A later session, or another agent with access to the same memory, can retrieve it.",
     "relatedTerms": [
       "Memory access",
       "Agent sabotage"
@@ -878,8 +878,8 @@
     "category": "",
     "aliases": [],
     "broaderTerm": null,
-    "definition": "A condition in which an agent has more functionality, permissions, or autonomy than its assigned task requires.",
-    "scopeNote": "An agent asked to summarize invoices has excessive agency if it can also release payments. Reviewers can identify the excess by comparing the assigned task with the capabilities granted before the agent takes any action.",
+    "definition": "An agent has more functionality, permissions, or autonomy than its assigned task requires.",
+    "scopeNote": "An agent that summarizes invoices has excessive agency if it can also release payments. A reviewer can identify the excess before the agent handles its first invoice.",
     "relatedTerms": [
       "Autonomy level",
       "Agent mishandling/misuse",
