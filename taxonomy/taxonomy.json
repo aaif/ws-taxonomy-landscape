@@ -839,5 +839,55 @@
       "Human curated"
     ],
     "workgroups": []
+  },
+  {
+    "term": "Tool poisoning",
+    "category": "",
+    "aliases": [],
+    "broaderTerm": null,
+    "definition": "An attacker places misleading information or instructions in a tool's advertised metadata to influence an agent that reads it.",
+    "scopeNote": "During discovery, a tool description can steer the agent toward a different tool. Instructions in a tool's response reach the agent only after a call.",
+    "relatedTerms": [
+      "Tool",
+      "Discovery",
+      "Agent sabotage"
+    ],
+    "contrastsWith": [],
+    "workgroups": [
+      "Security & Privacy"
+    ]
+  },
+  {
+    "term": "Agent memory poisoning",
+    "category": "",
+    "aliases": [],
+    "broaderTerm": null,
+    "definition": "An attacker adds or changes information in an agent's stored memory so that a later read can influence a decision.",
+    "scopeNote": "A false user preference can outlive the conversation in which the agent saved it. A later session, or another agent with access to the same memory, can retrieve it.",
+    "relatedTerms": [
+      "Memory access",
+      "Agent sabotage"
+    ],
+    "contrastsWith": [],
+    "workgroups": [
+      "Security & Privacy"
+    ]
+  },
+  {
+    "term": "Excessive agency",
+    "category": "",
+    "aliases": [],
+    "broaderTerm": null,
+    "definition": "An agent has more functionality, permissions, or autonomy than its assigned task requires.",
+    "scopeNote": "An agent that summarizes invoices has excessive agency if it can also release payments. A reviewer can identify the excess before the agent handles its first invoice.",
+    "relatedTerms": [
+      "Autonomy level",
+      "Agent mishandling/misuse",
+      "Tool"
+    ],
+    "contrastsWith": [],
+    "workgroups": [
+      "Security & Privacy"
+    ]
   }
 ]
