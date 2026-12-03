@@ -15,8 +15,8 @@ The **Browse** experience and the **Propose / Edit Term** wizard both live in
     branch → Propose changes* and GitHub opens the PR back to upstream. No
     download, no local git, and **no access token is ever requested or
     transmitted**.
-  - **Download `create-pr.sh`** — a fully automated script that makes the
-    branch, surgical commit, push, and PR for you.
+  - **Download `create-pr.sh`** — a fully automated script that creates the
+    branch, updates `taxonomy/taxonomy.json`, commits, pushes, and opens the PR for you.
 - **Fill with AI** — optionally draft the definition, scope note, aliases,
   related terms, contrasts, and working groups for a term. Always review before
   submitting.
@@ -52,10 +52,10 @@ PR, so no unreviewed AI text ships silently.
 ## Data source
 
 The source of truth is
-[`taxonomy/taxonomy-data.js`](taxonomy-data.js), which assigns the vocabulary to
-`window.AAIF_TAXONOMY = [...]`. Because the wizard is served from the same
-directory as the data file, `index.html` loads it directly with a normal
-`<script src="taxonomy-data.js">` tag — no `fetch()`, no CORS, no raw GitHub URL.
+[`taxonomy/taxonomy.json`](taxonomy.json), a JSON array validated by
+`tools/validate-taxonomy.mjs`. Because the wizard is served from the same
+directory as the data file, `wizard.js` loads it directly with
+`fetch('./taxonomy.json')` — no backend, no CORS, no raw GitHub URL.
 
 ## Submitting a term
 
@@ -73,9 +73,11 @@ your fork back to the upstream repo automatically.
 
 If your fork doesn't exist yet, the button opens the fork page first. If the
 file is too large for URL limits, it falls back to the plain editor with the
-entry on your clipboard: paste it just **before the closing `];`** of the
-`window.AAIF_TAXONOMY = [ … ]` array, then **Commit changes → Create a new
-branch → Propose changes**.
+entry on your clipboard: when adding a new term, paste it just **before the
+closing `]`** of the `taxonomy/taxonomy.json` array (preceded by a comma after
+the previous entry); when updating an existing term, replace its existing object
+(keeping the trailing comma if it is not the last entry), then **Commit changes
+→ Create a new branch → Propose changes**.
 
 If you leave the username blank, the button opens the **upstream** editor and
 relies on GitHub's built-in "you don't have write access — fork this
@@ -83,21 +85,22 @@ repository?" prompt to route you through a fork.
 
 ### Download a script and run it locally
 
-A fully self-contained `create-pr.sh` (bash + an embedded Python surgical
-editor). You run it from the repo root:
+A fully self-contained `create-pr.sh` (bash + an embedded Python JSON updater).
+You run it from the repo root:
 
 ```bash
 bash create-pr.sh
 ```
 
-It refuses if the data file is dirty, branches off `main`, applies a
-comment-preserving edit to only `taxonomy/taxonomy-data.js`, commits with `-s`
+It refuses if the data file is dirty, branches off `main`, updates only
+`taxonomy/taxonomy.json`, commits with `-s`
 (Signed-off-by), pushes, and opens the PR via `gh` (or prints the compare URL if
 `gh` isn't installed).
 
 ## Run
 
-Just open `index.html` in a browser, or serve the folder:
+Serve the folder locally (opening `index.html` over `file://` will fail to
+`fetch('./taxonomy.json')` due to browser CORS restrictions):
 
 ```bash
 python3 -m http.server -d taxonomy 8000
