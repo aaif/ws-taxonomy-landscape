@@ -36,7 +36,7 @@
   const PENDING_TEXT =
     "Definition pending — term accepted; definition under working group discussion.";
 
-  const STATE = { terms: [], byName: {} };
+  const STATE = { terms: [], byName: {}, loaded: false };
 
   const $ = (id) => document.getElementById(id);
   function esc(s) {
@@ -71,6 +71,9 @@
       STATE.terms = data.slice().sort((a, b) => a.term.localeCompare(b.term));
       STATE.byName = {};
       STATE.terms.forEach((t) => (STATE.byName[t.term.toLowerCase()] = t));
+      STATE.loaded = true;
+      const genBtn = $("wiz-gen-btn");
+      if (genBtn) genBtn.disabled = false;
       updateTermBadge();
     } catch (error) {
       console.error("Failed to load taxonomy data for wizard:", error);
@@ -78,18 +81,20 @@
     }
   }
 
-  async function boot() {
+  function boot() {
     renderWorkgroups();
     wireTabs();
     wireTagboxes();
     wireTermField();
     $("wiz-definition").addEventListener("input", checkSentences);
-    $("wiz-gen-btn").addEventListener("click", generate);
-
-    await loadTaxonomy();
+    const genBtn = $("wiz-gen-btn");
+    genBtn.disabled = true;
+    genBtn.addEventListener("click", generate);
 
     // AI assist (any model exposed by the Puter SDK).
     AI.init();
+
+    loadTaxonomy();
   }
 
   // ---------- tab integration with the existing explorer ----------
@@ -497,6 +502,10 @@ echo "Done."
   }
 
   function generate() {
+    if (!STATE.loaded) {
+      banner("err", "Taxonomy data has not loaded yet. Please wait or reload the page before generating.");
+      return;
+    }
     const p = collectPayload();
     if (!p.term) { banner("err", "Term is required."); return; }
     const existing = STATE.byName[p.term.toLowerCase()] || null;
