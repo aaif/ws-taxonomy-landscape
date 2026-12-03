@@ -143,7 +143,7 @@
           Propose a new term or edit an existing one, then submit it with no backend and no
           credentials: open a prefilled commit on GitHub (token-less web flow) or download a
           <code>create-pr.sh</code> script to run locally. Only
-          <code>taxonomy/taxonomy-data.js</code> is ever touched.
+          <code>taxonomy/taxonomy.json</code> is ever touched.
         </p>
 
         <div class="wizard-row">
@@ -226,7 +226,7 @@
 
         <div class="wizard-row" style="border-top:1px solid var(--border-color); padding-top:18px; margin-top:6px;">
           <label>Option B — Download a script and run it locally</label>
-          <div class="wizard-hint">Fully automated: branches, applies a comment-preserving surgical edit, signed-off commit, push, and PR via <code>gh</code>.</div>
+          <div class="wizard-hint">Fully automated: branches, updates <code>taxonomy/taxonomy.json</code>, makes a signed-off commit, pushes, and opens a PR via <code>gh</code>.</div>
           <button class="wizard-primary" id="wiz-download-btn">⬇ Download create-pr.sh</button>
         </div>
         <div class="wizard-row">

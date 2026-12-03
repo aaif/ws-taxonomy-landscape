@@ -3,9 +3,9 @@
  *
  * Consolidated into the main Taxonomy Explorer (index.html) per Junjie Bu
  * (@mindpower) review on PR #90. This module is intentionally:
- *   - Backend-free: it reads the taxonomy from the already-loaded
- *     window.AAIF_TAXONOMY global (same-origin taxonomy-data.js) — no fetch,
- *     no CORS, no raw.githubusercontent.com dependency.
+ *   - Backend-free: it reads the taxonomy from the same-origin taxonomy.json
+ *     file via fetch('./taxonomy.json') — no backend, no CORS, and no
+ *     raw.githubusercontent.com dependency.
  *   - Credential-free submission: NO GitHub Personal Access Token input. The
  *     PR is opened via GitHub's own token-less in-browser web flow, or a
  *     downloadable create-pr.sh script that runs locally.
@@ -21,7 +21,7 @@
   "use strict";
 
   const REPO = "aaif/ws-taxonomy-landscape";
-  const DATA_FILE = "taxonomy/taxonomy-data.js";
+  const DATA_FILE = "taxonomy/taxonomy.json";
   const BASE_BRANCH = "main";
   const WORKGROUPS = [
     "Accuracy & Reliability",
@@ -58,18 +58,35 @@
   }
 
   // ---------- boot ----------
-  function boot() {
-    const data = window.AAIF_TAXONOMY || [];
-    STATE.terms = data.slice().sort((a, b) => a.term.localeCompare(b.term));
-    STATE.byName = {};
-    STATE.terms.forEach((t) => (STATE.byName[t.term.toLowerCase()] = t));
+  async function loadTaxonomy() {
+    try {
+      const response = await fetch("./taxonomy.json");
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      const data = await response.json();
+      if (!Array.isArray(data)) {
+        throw new TypeError("Expected the taxonomy root to be an array.");
+      }
+      STATE.terms = data.slice().sort((a, b) => a.term.localeCompare(b.term));
+      STATE.byName = {};
+      STATE.terms.forEach((t) => (STATE.byName[t.term.toLowerCase()] = t));
+      updateTermBadge();
+    } catch (error) {
+      console.error("Failed to load taxonomy data for wizard:", error);
+      banner("err", "Unable to load <code>taxonomy.json</code>. Term autocomplete and validation checks are unavailable.");
+    }
+  }
 
+  async function boot() {
     renderWorkgroups();
     wireTabs();
     wireTagboxes();
     wireTermField();
     $("wiz-definition").addEventListener("input", checkSentences);
     $("wiz-gen-btn").addEventListener("click", generate);
+
+    await loadTaxonomy();
 
     // AI assist (any model exposed by the Puter SDK).
     AI.init();
@@ -329,34 +346,29 @@
     return `Proposed via the Taxonomy Term Wizard (${action}). Touches only ${DATA_FILE}.\n\n${provenanceLine(attribution)}`;
   }
 
-  // Splice the generated entry into the raw data file text in the browser,
-  // mirroring the surgical, comment-preserving edit the bash/Python script
-  // performs — so the token-less GitHub web flow can prefill the FULL file.
-  function spliceEntry(rawText, term, entryText) {
+  // Splice the generated entry into the raw JSON data file in the browser,
+  // mirroring the edit the bash/Python script performs — so the token-less
+  // GitHub web flow can prefill the FULL file.
+  function spliceEntry(rawText, term, entryObj) {
     if (!rawText) return null;
-    const m = /window\.AAIF_TAXONOMY\s*=\s*\[/.exec(rawText);
-    if (!m) return null;
-    const start = m.index + m[0].length;
-    let depth = 1, i = start;
-    while (i < rawText.length && depth) {
-      const c = rawText[i];
-      if (c === "[") depth++;
-      else if (c === "]") depth--;
-      i++;
+    let data;
+    try {
+      data = JSON.parse(rawText);
+    } catch (e) {
+      return null;
     }
-    const end = i - 1;
-    const body = rawText.slice(start, end);
-    const pat = new RegExp("\\{[^{}]*?term:\\s*'" + term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "'[^{}]*?\\}", "s");
-    let newBody;
-    const existing = pat.exec(body);
-    if (existing) {
-      newBody = body.slice(0, existing.index) + entryText.trim() + body.slice(existing.index + existing[0].length);
+    if (!Array.isArray(data)) return null;
+    const needle = term.toLowerCase();
+    const idx = data.findIndex(
+      (item) => item && typeof item.term === "string" && item.term.toLowerCase() === needle
+    );
+    if (idx >= 0) {
+      data[idx] = entryObj;
     } else {
-      const trimmed = body.replace(/\s+$/, "");
-      const sep = trimmed.endsWith("}") ? ",\n" : "\n";
-      newBody = trimmed + sep + entryText + "\n";
+      data.push(entryObj);
     }
-    return rawText.slice(0, start) + newBody + rawText.slice(end);
+    const trailingNewline = rawText.endsWith("\n") ? "\n" : "";
+    return JSON.stringify(data, null, 2) + trailingNewline;
   }
 
   function collectPayload() {
@@ -371,71 +383,62 @@
     };
   }
 
-  // Emit a JS entry object matching the file's formatting (2-space indent,
-  // single quotes).
-  function jsEntry(p) {
-    const q = (s) => "'" + String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'";
-    const arr = (a) => (a.length ? "[" + a.map(q).join(", ") + "]" : "[]");
-    const def = p.definition || PENDING_TEXT;
-    const lines = [
-      "  {",
-      "    term: " + q(p.term) + ",",
-      "    category: '',",
-      "    aliases: " + arr(p.aliases) + ",",
-      "    broaderTerm: null,",
-      "    definition: " + q(def) + ",",
-    ];
-    if (p.scopeNote) lines.push("    scopeNote: " + q(p.scopeNote) + ",");
-    lines.push("    relatedTerms: " + arr(p.relatedTerms) + ",");
-    lines.push("    contrastsWith: " + arr(p.contrastsWith) + ",");
-    lines.push("    workgroups: " + arr(p.workgroups));
-    lines.push("  }");
-    return lines.join("\n");
+  // Build a schema-compliant entry object matching tools/taxonomy-schema.mjs.
+  function buildEntryObject(p, existing) {
+    const entry = {
+      term: existing ? existing.term : p.term,
+      category: existing && typeof existing.category === "string" ? existing.category : "",
+      aliases: p.aliases,
+      broaderTerm: existing && existing.broaderTerm !== undefined ? existing.broaderTerm : null,
+      definition: p.definition || PENDING_TEXT,
+    };
+    if (p.scopeNote) entry.scopeNote = p.scopeNote;
+    entry.relatedTerms = p.relatedTerms;
+    entry.contrastsWith = p.contrastsWith;
+    entry.workgroups = p.workgroups;
+    return entry;
   }
 
-  function buildScript(p, exists, attribution) {
+  // Emit a JSON entry matching taxonomy/taxonomy.json formatting (2-space indent).
+  function jsonEntry(entryObj) {
+    return JSON.stringify(entryObj, null, 2)
+      .split("\n")
+      .map((line) => "  " + line)
+      .join("\n");
+  }
+
+  function buildScript(p, exists, attribution, entryObj) {
     const branch = "taxonomy/define-" + slug(p.term);
-    const entry = jsEntry(p);
+    const entry = JSON.stringify(entryObj, null, 2);
     const action = exists ? "update" : "add";
     const subject = commitSubject(p, exists);
     const commitBody = provenanceLine(attribution);
     const DELIM = "TAXONOMY_ENTRY_EOF";
 
     const py = [
-      `import io, os, re, sys, json`,
+      `import json, sys`,
       `FILE = ${JSON.stringify(DATA_FILE)}`,
       `TERM = ${JSON.stringify(p.term)}`,
-      `ENTRY = open("/tmp/taxonomy_entry.txt", encoding="utf-8").read().rstrip("\\n")`,
-      `src = open(FILE, encoding="utf-8").read()`,
-      `m = re.search(r"window\\.AAIF_TAXONOMY\\s*=\\s*\\[", src)`,
-      `if not m:`,
-      `    sys.exit("Could not find window.AAIF_TAXONOMY array in " + FILE)`,
-      `start = m.end()`,
-      `depth = 1; i = start`,
-      `while i < len(src) and depth:`,
-      `    c = src[i]`,
-      `    if c == '[': depth += 1`,
-      `    elif c == ']': depth -= 1`,
-      `    i += 1`,
-      `end = i - 1  # index of closing ]`,
-      `body = src[start:end]`,
-      `pat = re.compile(r"\\{[^{}]*?term:\\s*'" + re.escape(TERM) + r"'[^{}]*?\\}", re.S)`,
-      `existing = pat.search(body)`,
-      `if existing:`,
-      `    new_body = body[:existing.start()] + ENTRY.strip() + body[existing.end():]`,
+      `entry = json.loads(open("/tmp/taxonomy_entry.json", encoding="utf-8").read())`,
+      `raw = open(FILE, encoding="utf-8").read()`,
+      `data = json.loads(raw)`,
+      `if not isinstance(data, list):`,
+      `    sys.exit("Expected a JSON array in " + FILE)`,
+      `needle = TERM.lower()`,
+      `idx = next((i for i, item in enumerate(data) if isinstance(item, dict) and str(item.get("term", "")).lower() == needle), None)`,
+      `if idx is not None:`,
+      `    data[idx] = entry`,
       `else:`,
-      `    trimmed = body.rstrip()`,
-      `    sep = ",\\n" if trimmed.endswith("}") else "\\n"`,
-      `    new_body = trimmed + sep + ENTRY + "\\n"`,
-      `out = src[:start] + new_body + src[end:]`,
-      `open(FILE, "w", encoding="utf-8").write(out)`,
+      `    data.append(entry)`,
+      `trailing = "\\n" if raw.endswith("\\n") else ""`,
+      `open(FILE, "w", encoding="utf-8").write(json.dumps(data, indent=2, ensure_ascii=False) + trailing)`,
       `print("Patched", FILE)`,
     ].join("\n");
 
     return `#!/usr/bin/env bash
 #
 # Auto-generated by the AAIF Taxonomy Term Wizard.
-# Creates a branch, applies a surgical edit to ${DATA_FILE}, makes a
+# Creates a branch, updates ${DATA_FILE}, makes a
 # signed-off commit, pushes, and opens a PR. Run from the repo root.
 #
 set -euo pipefail
@@ -454,7 +457,7 @@ fi
 ORIG_BRANCH="$(git rev-parse --abbrev-ref HEAD)"
 
 # --- write the entry payload -------------------------------------------------
-cat > /tmp/taxonomy_entry.txt <<'${DELIM}'
+cat > /tmp/taxonomy_entry.json <<'${DELIM}'
 ${entry}
 ${DELIM}
 
@@ -462,7 +465,7 @@ ${DELIM}
 git fetch origin "$BASE" --quiet || true
 git checkout -b "$BRANCH" "origin/$BASE" 2>/dev/null || git checkout -b "$BRANCH" "$BASE"
 
-# --- surgical edit (comment-preserving) --------------------------------------
+# --- update taxonomy.json ----------------------------------------------------
 python3 - <<'${DELIM}_PY'
 ${py}
 ${DELIM}_PY
@@ -496,7 +499,8 @@ echo "Done."
   function generate() {
     const p = collectPayload();
     if (!p.term) { banner("err", "Term is required."); return; }
-    const exists = !!STATE.byName[p.term.toLowerCase()];
+    const existing = STATE.byName[p.term.toLowerCase()] || null;
+    const exists = !!existing;
     const attribution = AI.attribution(p);
 
     // Guard: a 100% AI-drafted, entirely unedited entry must not ship
@@ -517,8 +521,9 @@ echo "Done."
       generate._aiConfirmed = false;
     }
 
-    const script = buildScript(p, exists, attribution);
-    const entry = jsEntry(p);
+    const entryObj = buildEntryObject(p, existing);
+    const script = buildScript(p, exists, attribution, entryObj);
+    const entry = jsonEntry(entryObj);
     const branch = "taxonomy/define-" + slug(p.term);
 
     let attrText;
@@ -537,14 +542,14 @@ echo "Done."
     $("wiz-entry-preview").textContent = entry;
     $("wiz-gh-upstream").textContent = REPO;
 
-    wireSubmit(p, exists, entry, script, branch, attribution);
+    wireSubmit(p, exists, entry, entryObj, script, branch, attribution);
 
     banner("ok", `Ready for "${esc(p.term)}". Create the PR directly on GitHub (no token needed), or download <code>create-pr.sh</code> and run it locally.`);
     $("wiz-result-card").scrollIntoView({ behavior: "smooth" });
   }
 
   // ---------- submit: token-less GitHub web flow + script download ----------
-  function wireSubmit(p, exists, entry, script, branch, attribution) {
+  function wireSubmit(p, exists, entry, entryObj, script, branch, attribution) {
     const repoName = REPO.split("/")[1];
     const fileDir = DATA_FILE.split("/").slice(0, -1).join("/");
     const subject = commitSubject(p, exists);
@@ -556,7 +561,7 @@ echo "Done."
     // back to nothing if unavailable — the paste flow still works.
     async function localRawText() {
       try {
-        const r = await fetch("taxonomy-data.js", { cache: "no-cache" });
+        const r = await fetch("./taxonomy.json", { cache: "no-cache" });
         if (r.ok) {
           const t = await r.text();
           if (t && !/^\s*</.test(t)) return t;
@@ -574,7 +579,7 @@ echo "Done."
           if (t && !/^\s*</.test(t)) src = t;
         }
       } catch (e) { /* use local text */ }
-      return spliceEntry(src, p.term, entry);
+      return spliceEntry(src, p.term, entryObj);
     }
 
     function buildPrefillUrl(ownerRepo, full) {
@@ -599,7 +604,10 @@ echo "Done."
       let copied = false;
       try { await navigator.clipboard.writeText(entry); copied = true; } catch (e) {}
       window.open(`https://github.com/${ownerRepo}/edit/${BASE_BRANCH}/${DATA_FILE}`, "_blank", "noopener");
-      banner("warn", `${copied ? "Entry copied to clipboard." : "Copy the entry below."} Couldn't prefill automatically${note ? " (" + note + ")" : ""}, so opened the plain editor — paste the entry before the closing <code>];</code>, then <b>Commit changes → Create a new branch → Propose changes</b>.`);
+      const pasteHint = exists
+        ? `replace the existing <code>"${esc(entryObj.term)}"</code> object (keeping the trailing comma if it is not the last entry)`
+        : `paste the entry before the closing <code>]</code> (with a comma after the previous entry)`;
+      banner("warn", `${copied ? "Entry copied to clipboard." : "Copy the entry below."} Couldn't prefill automatically${note ? " (" + note + ")" : ""}, so opened the plain editor — ${pasteHint}, then <b>Commit changes → Create a new branch → Propose changes</b>.`);
     }
 
     ghBtn.onclick = async () => {
