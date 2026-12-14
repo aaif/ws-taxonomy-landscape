@@ -41,6 +41,12 @@ All meeting recordings and AI summaries can be found at [app.lfx.dev](https://ap
 | [`taxonomy/`](taxonomy/) | Interactive shared taxonomy web dashboard explorer with Tri-Mode Architecture |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Contributor guidelines, pull request workflows, and review roles |
 
+## WG Documents
+
+- [Agreed taxonomy](https://github.com/aaif/ws-taxonomy-landscape/blob/main/taxonomy/taxonomy.json); see also [this](https://aaif.github.io/ws-taxonomy-landscape/taxonomy/) and [this](https://matthewkhouzam.github.io/taxonomy-browser/) for easier search
+- [Under discussion](https://docs.google.com/spreadsheets/d/1Oa-x7nBISIOuqaC-BnsQ1R-iPdwZ6Otk3dpWlqpI_z4/edit?gid=0#gid=0); see also [PRs](https://github.com/aaif/ws-taxonomy-landscape/pulls)
+
+
 ## Communication
 
 Join the public workstream [mailing list](https://lists.aaif.io/g/ws-taxonomy-landscape): ws-taxonomy-landscape@lists.aaif.io
