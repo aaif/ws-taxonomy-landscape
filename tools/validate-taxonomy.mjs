@@ -57,7 +57,8 @@ const warnings = [];
 
 data.forEach((entry, index) => {
   for (const field of ['relatedTerms', 'contrastsWith']) {
-    for (const reference of entry[field]) {
+    for (const link of entry[field]) {
+      const reference = typeof link === 'string' ? link : link.term;
       if (!allTerms.has(reference)) {
         warnings.push(
           `entry #${index} ("${entry.term}"): "${field}" references term ` +

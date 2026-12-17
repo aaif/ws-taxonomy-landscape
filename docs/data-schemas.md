@@ -49,10 +49,41 @@ The example below shows a *fully populated* entry — the target state, not the 
     *   *Content Rule:* Vendor-neutral and objective. If the term represents an adjacent contrasting concept (e.g., *Tool* vs. *Skill*), the definition MUST explicitly state how it differs from its counterpart.
 *   **`scopeNote`** *(String, Optional):* Captures historical context, meeting review dates, or explanations of conceptual boundaries between working groups.
 *   **`relatedTerms`** *(Array of Strings, Optional):* Maps associative `skos:related` conceptual linkages (e.g., `["Skill", "Primitive"]`). Defaults to `[]`.
-*   **`contrastsWith`** *(Array of Strings, Optional):* Explicitly links paired contrasting terms (e.g., `["Tool"]`). Defaults to `[]`.
+*   **`contrastsWith`** *(Array of Strings or [contrast objects](#describing-contrasts), Optional):* Lists terms whose differences from this term are important to highlight. They may be opposites (such as *allow* and *deny*) or so similar that readers could miss a subtle distinction (such as *Tool* and *Skill*). Use the counterpart's preferred `term`. Use `relatedTerms` for general associations and `aliases` for synonyms. Defaults to `[]`.
 *   **`workgroups`** *(Array of Strings, Required):* The working groups that share interest or joint ownership of this term (e.g., `["Security & Privacy", "Identity & Trust"]`).
     *   *Constraint:* `"Universal"` is **not** a valid value. The workstream agreed on 2026-07-27 that Universal is a bucket in the working sheet, not a working group. A term that belongs to no single group carries an empty array (`[]`).
     *   *⚠️ Open decision:* whether this field denotes the **owning/shepherding** group or **all interested** groups is not yet settled — see [Open decisions](#open-decisions). Until it is, entries record cross-group interest in `scopeNote` rather than inflating this array.
+
+---
+
+### Describing contrasts
+
+Use a list of names when the distinction is clear. To explain each contrast alongside its link, use a list of objects.
+
+```ts
+type ContrastsWith = string[] | Array<{ term: string; contrastDescription: string; }>;
+```
+
+For example, the entry for *Human in the loop* can use either form.
+
+```json
+{
+  "contrastsWith": ["Human on the loop"]
+}
+```
+
+```json
+{
+  "contrastsWith": [
+    {
+      "term": "Human on the loop",
+      "contrastDescription": "In HITL, the human is required for the loop to continue. In HOTL, the human is not required."
+    }
+  ]
+}
+```
+
+Use one form throughout each list. In the object form, `term` identifies the counterpart and `contrastDescription` explains how it differs from the current term. Both fields require nonempty strings.
 
 ---
 

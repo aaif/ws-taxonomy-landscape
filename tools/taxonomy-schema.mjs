@@ -19,7 +19,10 @@ export const TaxonomyEntrySchema = z.strictObject({
   definition: nonEmptyString,
   scopeNote: z.string().optional(),
   relatedTerms: z.array(z.string()).optional().default([]),
-  contrastsWith: z.array(z.string()).optional().default([]),
+  contrastsWith: z.union([
+    z.array(z.string()),
+    z.array(z.strictObject({ term: nonEmptyString, contrastDescription: nonEmptyString })),
+  ]).optional().default([]),
   workgroups: z.array(z.string()),
 });
 

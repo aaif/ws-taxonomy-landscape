@@ -117,6 +117,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
+  function appendContrast(badge, contrast, query) {
+    const text = typeof contrast === 'string'
+      ? contrast
+      : `${contrast.term} — ${contrast.contrastDescription}`;
+    appendHighlightedText(badge, text, query);
+  }
+
   // Helper to append highlighted query substrings within matching parent blocks cleanly using pure DOM methods
   function appendHighlightedText(parentElement, text, query) {
     if (!query) {
@@ -430,7 +437,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         badge.style.background = 'rgba(244, 63, 94, 0.15)';
         badge.style.border = '1px solid rgba(244, 63, 94, 0.3)';
         badge.style.color = '#fb7185';
-        appendHighlightedText(badge, con, query);
+        appendContrast(badge, con, query);
         conDiv.appendChild(badge);
       });
 
@@ -636,7 +643,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           badge.style.background = 'rgba(244, 63, 94, 0.15)';
           badge.style.border = '1px solid rgba(244, 63, 94, 0.3)';
           badge.style.color = '#fb7185';
-          appendHighlightedText(badge, con, query);
+          appendContrast(badge, con, query);
           conDiv.appendChild(badge);
         });
 
@@ -970,7 +977,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         badge.style.background = 'rgba(244, 63, 94, 0.15)';
         badge.style.border = '1px solid rgba(244, 63, 94, 0.3)';
         badge.style.color = '#fb7185';
-        appendHighlightedText(badge, con, query);
+        appendContrast(badge, con, query);
         conDiv.appendChild(badge);
       });
 
