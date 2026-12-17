@@ -49,7 +49,7 @@ The example below shows a *fully populated* entry — the target state, not the 
     *   *Content Rule:* Vendor-neutral and objective. If the term represents an adjacent contrasting concept (e.g., *Tool* vs. *Skill*), the definition MUST explicitly state how it differs from its counterpart.
 *   **`scopeNote`** *(String, Optional):* Captures historical context, meeting review dates, or explanations of conceptual boundaries between working groups.
 *   **`relatedTerms`** *(Array of Strings, Optional):* Maps associative `skos:related` conceptual linkages (e.g., `["Skill", "Primitive"]`). Defaults to `[]`.
-*   **`contrastsWith`** *(Array of Strings, Optional):* Explicitly links paired contrasting terms (e.g., `["Tool"]`). Defaults to `[]`.
+*   **`contrastsWith`** *(Array of Strings, Optional):* Lists terms whose differences from this term are important to highlight. They may be opposites (such as *allow* and *deny*) or so similar that readers could miss a subtle distinction (such as *Tool* and *Skill*). Use the counterpart's preferred `term`. Use `relatedTerms` for general associations and `aliases` for synonyms. Defaults to `[]`.
 *   **`workgroups`** *(Array of Strings, Required):* The working groups that share interest or joint ownership of this term (e.g., `["Security & Privacy", "Identity & Trust"]`).
     *   *Constraint:* `"Universal"` is **not** a valid value. The workstream agreed on 2026-07-27 that Universal is a bucket in the working sheet, not a working group. A term that belongs to no single group carries an empty array (`[]`).
     *   *⚠️ Open decision:* whether this field denotes the **owning/shepherding** group or **all interested** groups is not yet settled — see [Open decisions](#open-decisions). Until it is, entries record cross-group interest in `scopeNote` rather than inflating this array.
@@ -79,6 +79,37 @@ Tracked here so they are visible to contributors rather than buried in meeting n
 | Does `workgroups` mean the **owning/shepherding** group, or **all interested** groups? Related: should a term ever have no shepherd at all? | Open — needs a named owner to drive it | 2026-07-27 |
 | Ownership of `Delegation` — Identity & Trust vs. Workflows & Process Integration | Open | 2026-07-27 |
 | When `category` and `broaderTerm` are reinstated, and with what category enum | Open | 2026-07-27 |
+
+### Proposal to explain each contrast
+
+Should `contrastsWith` let contributors explain what distinguishes each pair directly alongside the link? The proposed type would preserve existing lists of names and allow a second form for lists with explanations.
+
+```ts
+type ContrastsWith = string[] | Array<{ term: string; contrastDescription: string; }>;
+```
+
+For example, an illustrative entry for *Allow* could use either form.
+
+```json
+{
+  "contrastsWith": ["Deny"]
+}
+```
+
+```json
+{
+  "contrastsWith": [
+    {
+      "term": "Deny",
+      "contrastDescription": "Allow grants permission for an action, while Deny explicitly refuses it."
+    }
+  ]
+}
+```
+
+Each list would use one form throughout. In the object form, `term` would identify the counterpart and `contrastDescription` would explain the specific difference from the current term. This would let the viewer show the distinction beside each link.
+
+Only `string[]` is accepted today. Supporting objects would require updates to the schema, reference checks, viewer, and contribution wizard.
 
 ---
 
