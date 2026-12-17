@@ -70,7 +70,10 @@
       "Handoff"
     ],
     "contrastsWith": [
-      "Human on the loop"
+      {
+        "term": "Human on the loop",
+        "contrastDescription": "In HITL, the human is required for the loop to continue. In HOTL, the human is not required."
+      }
     ],
     "workgroups": []
   },

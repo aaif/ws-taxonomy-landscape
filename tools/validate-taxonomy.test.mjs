@@ -49,6 +49,28 @@ test('valid data passes', () => {
   assert.match(result.stdout, /is valid/);
 });
 
+test('contrast references resolve by name in both formats', () => {
+  const result = runValidator([
+    { ...validEntry, contrastsWith: ['Runner'] },
+    { ...validEntry, term: 'Runner', contrastsWith: [
+      { term: 'Harness', contrastDescription: 'A harness controls execution.' },
+      { term: 'Missing', contrastDescription: 'An unresolved reference.' },
+    ] },
+  ]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stderr, /1 warning/);
+  assert.match(result.stderr, /"contrastsWith" references term "Missing"/);
+});
+
+test('contrast lists reject mixed formats and blank descriptions', () => {
+  const contrast = { term: 'Runner', contrastDescription: 'Runs the task.' };
+  for (const contrastsWith of [['Runner', contrast], [{ ...contrast, contrastDescription: ' ' }]]) {
+    const result = runValidator([{ ...validEntry, contrastsWith }]);
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /contrastsWith/);
+  }
+});
+
 test('malformed JSON fails', () => {
   const broken = JSON.stringify([validEntry]).replace(
     'A control layer between a model and the world.',
